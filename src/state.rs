@@ -88,7 +88,7 @@ pub struct ActivePlaybackNode {
 }
 
 pub const TRACK_PALETTE: [&str; 8] = [
-    "#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#f472b6", "#fb923c", "#2dd4bf", "#818cf8",
+    "#90caf9", "#ce93d8", "#80cbc4", "#ffb74d", "#f48fb1", "#81c784", "#4dd0e1", "#9fa8da",
 ];
 
 pub struct StudioState {

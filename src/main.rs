@@ -220,7 +220,7 @@ fn reconcile_ui(
     };
 
     dom.sample_rate_readout
-        .set_text_content(Some(&format!("{sr} Hz · 100% Rust/WASM DSP")));
+        .set_text_content(Some(&format!("{sr} Hz · Stereo Out")));
 
     let count_text = if tracks.len() == 1 {
         "1 Track".to_string()
@@ -311,9 +311,9 @@ fn reconcile_ui(
     dom.play_label
         .set_text_content(Some(if playing_only { "Pause" } else { "Play" }));
     dom.play_icon_wrap.set_inner_html(if playing_only {
-        r#"<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><rect x="4.5" y="4" width="3.8" height="12" rx="1"/><rect x="11.7" y="4" width="3.8" height="12" rx="1"/></svg>"#
+        r#"<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>"#
     } else {
-        r#"<svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor"><path d="M5 3.8l11.5 6.2L5 16.2V3.8z"/></svg>"#
+        r#"<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>"#
     });
 
     let _ = dom
@@ -646,7 +646,7 @@ fn wire_events(win: &Window, doc: &Document, state: &Rc<RefCell<StudioState>>, d
             let s = Rc::clone(&st_c);
             let d = Rc::clone(&dom_c);
             spawn_local(async move {
-                d.status_pill.set_text_content(Some("Decoding Audio…"));
+                d.status_pill.set_text_content(Some("Importing…"));
                 for f in vec_files {
                     let fname = f.name();
                     match import_audio_file(&s, f).await {
@@ -654,7 +654,7 @@ fn wire_events(win: &Window, doc: &Document, state: &Rc<RefCell<StudioState>>, d
                         Err(err) => show_toast(&err, true),
                     }
                 }
-                d.status_pill.set_text_content(Some("Rust WASM Ready"));
+                d.status_pill.set_text_content(Some("Ready"));
                 let mut st = s.borrow_mut();
                 zoom_to_fit(&mut st, &d);
             });
@@ -708,7 +708,7 @@ fn wire_events(win: &Window, doc: &Document, state: &Rc<RefCell<StudioState>>, d
             let s = Rc::clone(&st_c);
             let d = Rc::clone(&dom_c);
             spawn_local(async move {
-                d.status_pill.set_text_content(Some("Decoding Audio…"));
+                d.status_pill.set_text_content(Some("Importing…"));
                 for f in vec_files {
                     let fname = f.name();
                     match import_audio_file(&s, f).await {
@@ -716,7 +716,7 @@ fn wire_events(win: &Window, doc: &Document, state: &Rc<RefCell<StudioState>>, d
                         Err(err) => show_toast(&err, true),
                     }
                 }
-                d.status_pill.set_text_content(Some("Rust WASM Ready"));
+                d.status_pill.set_text_content(Some("Ready"));
                 let mut st = s.borrow_mut();
                 zoom_to_fit(&mut st, &d);
             });
@@ -766,7 +766,7 @@ fn wire_events(win: &Window, doc: &Document, state: &Rc<RefCell<StudioState>>, d
                         let mut st = s.borrow_mut();
                         zoom_to_fit(&mut st, &d);
                         show_toast(
-                            "Synthesized Stereo Backing Stem (split L/R) + Aligned Mono Guitar Take.",
+                            "Loaded sample stereo backing stem and aligned lead guitar take.",
                             false,
                         );
                     }
@@ -806,9 +806,9 @@ fn wire_events(win: &Window, doc: &Document, state: &Rc<RefCell<StudioState>>, d
             let doc_inner = doc_c.clone();
             spawn_local(async move {
                 d.export_modal_title
-                    .set_text_content(Some("Muxing Camera Video + Rust Audio Mix…"));
+                    .set_text_content(Some("Exporting Video & Mix…"));
                 d.export_modal_desc.set_text_content(Some(
-                    "Combining recorded camera stream with latency-aligned Rust/WASM stereo mixdown…",
+                    "Combining recorded camera video with your final stereo mix…",
                 ));
                 let _ = d.export_progress_fill.style().set_property("width", "0%");
                 d.export_modal.set_hidden(false);
@@ -945,7 +945,7 @@ fn main() {
 
     wire_events(&win, &doc, &state, &dom);
 
-    dom.status_pill.set_text_content(Some("Rust WASM Ready"));
+    dom.status_pill.set_text_content(Some("Ready"));
 
     // Enumerate initial media devices
     {

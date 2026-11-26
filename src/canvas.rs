@@ -287,7 +287,7 @@ impl ChannelCanvasComponent {
         if playhead_x >= -1.0 && playhead_x <= css_w + 1.0 {
             self.ctx.save();
             let _ = self.ctx.scale(dpr, dpr);
-            self.ctx.set_stroke_style_str("#f8fafc");
+            self.ctx.set_stroke_style_str("#90caf9");
             self.ctx.set_line_width(1.5);
             self.ctx.begin_path();
             self.ctx.move_to(playhead_x, 0.0);
@@ -364,8 +364,8 @@ impl ChannelCanvasComponent {
             let _ = c.scale(dpr, dpr);
             draw_grid_lines(c, viewport, css_w, css_h, "rgba(255, 255, 255, 0.06)");
             draw_clip_bounds(c, viewport, css_w, css_h, track_len, offset_ms);
-            c.set_fill_style_str("rgba(226, 232, 240, 0.55)");
-            c.set_font("9.5px ui-monospace, monospace");
+            c.set_fill_style_str("rgba(255, 255, 255, 0.6)");
+            c.set_font("10px 'Roboto Mono', monospace");
             c.set_text_align("right");
             let _ = c.fill_text("12kHz", css_w - 6.0, 13.0);
             let _ = c.fill_text("2.5kHz", css_w - 6.0, (css_h * 0.52).round());
@@ -376,13 +376,13 @@ impl ChannelCanvasComponent {
 
         c.save();
         let _ = c.scale(dpr, dpr);
-        c.set_fill_style_str("#0a0c16");
+        c.set_fill_style_str("#141414");
         c.fill_rect(0.0, 0.0, css_w, css_h);
 
-        draw_grid_lines(c, viewport, css_w, css_h, "#14192b");
+        draw_grid_lines(c, viewport, css_w, css_h, "rgba(255, 255, 255, 0.06)");
 
         let mid_y = css_h * 0.5;
-        c.set_stroke_style_str("#1e263d");
+        c.set_stroke_style_str("rgba(255, 255, 255, 0.14)");
         c.set_line_width(1.0);
         c.begin_path();
         c.move_to(0.0, mid_y);
@@ -561,7 +561,7 @@ impl TrackRowView {
         del_btn.set_type("button");
         del_btn.set_class_name("track-delete-btn");
         del_btn.set_title("Delete Track");
-        del_btn.set_text_content(Some("✕"));
+        del_btn.set_inner_html(r#"<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z"/></svg>"#);
 
         let _ = top_line.append_child(&color_bar);
         let _ = top_line.append_child(&name_input);
@@ -695,7 +695,7 @@ impl TrackRowView {
                 0,
                 "L · Left",
                 "ch-left",
-                "#38bdf8",
+                "#90caf9",
             );
             let right_comp = ChannelCanvasComponent::new(
                 doc,
@@ -704,7 +704,7 @@ impl TrackRowView {
                 1,
                 "R · Right",
                 "ch-right",
-                "#a78bfa",
+                "#ce93d8",
             );
             let _ = stack.append_child(&left_comp.root);
             let _ = stack.append_child(&right_comp.root);
@@ -978,14 +978,14 @@ impl RulerView {
 
         let c = &self.ctx;
         let _ = c.set_transform(dpr, 0.0, 0.0, dpr, 0.0, 0.0);
-        c.set_fill_style_str("#0f131f");
+        c.set_fill_style_str("#1b1b1b");
         c.fill_rect(0.0, 0.0, css_w, css_h);
 
         let (major_sec, minor_sec) = compute_grid_steps(viewport.pixels_per_sec);
         let first_tick = (viewport.scroll_start_sec / minor_sec).floor() * minor_sec;
         let end_sec = viewport.scroll_start_sec + css_w / viewport.pixels_per_sec;
 
-        c.set_font("10.5px 'JetBrains Mono', ui-monospace, monospace");
+        c.set_font("11px 'Roboto Mono', monospace");
         c.set_text_baseline("top");
 
         let mut t = first_tick;
@@ -996,14 +996,18 @@ impl RulerView {
                     ((safe_t - viewport.scroll_start_sec) * viewport.pixels_per_sec).round() + 0.5;
                 let is_major = ((safe_t / major_sec).round() * major_sec - safe_t).abs() < 1.0e-4;
 
-                c.set_stroke_style_str(if is_major { "#475569" } else { "#232b42" });
+                c.set_stroke_style_str(if is_major {
+                    "rgba(255, 255, 255, 0.32)"
+                } else {
+                    "rgba(255, 255, 255, 0.10)"
+                });
                 c.begin_path();
                 c.move_to(x, if is_major { 14.0 } else { 24.0 });
                 c.line_to(x, css_h);
                 c.stroke();
 
                 if is_major {
-                    c.set_fill_style_str("#94a3b8");
+                    c.set_fill_style_str("rgba(255, 255, 255, 0.70)");
                     let _ = c.fill_text(&format_ruler_time(safe_t, major_sec), x + 4.0, 4.0);
                 }
             }
@@ -1012,7 +1016,7 @@ impl RulerView {
 
         let playhead_x = (viewport.playhead_sec - viewport.scroll_start_sec) * viewport.pixels_per_sec;
         if playhead_x >= -8.0 && playhead_x <= css_w + 8.0 {
-            c.set_fill_style_str("#38bdf8");
+            c.set_fill_style_str("#90caf9");
             c.begin_path();
             c.move_to(playhead_x - 6.0, 0.0);
             c.line_to(playhead_x + 6.0, 0.0);
@@ -1022,7 +1026,7 @@ impl RulerView {
             c.close_path();
             c.fill();
 
-            c.set_stroke_style_str("#38bdf8");
+            c.set_stroke_style_str("#90caf9");
             c.set_line_width(1.5);
             c.begin_path();
             c.move_to(playhead_x, 14.0);
