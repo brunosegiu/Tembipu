@@ -1,0 +1,9 @@
+[package]
+name = "wasm-dsp"
+version = "0.1.0"
+edition = "2021"
+description = "Pure Rust multi-track audio DSP core: PCM buffering, peak mipmap pyramid, radix-2 FFT spectrogram, latency-offset mixer, and 16-bit WAV encoder"
+license = "MIT"
+
+[lib]
+crate-type = ["rlib"]

@@ -1,0 +1,99 @@
+[workspace]
+members = [".", "wasm-dsp"]
+resolver = "2"
+
+[package]
+name = "tembipu"
+version = "0.1.0"
+edition = "2021"
+description = "100% Pure Rust + WebAssembly Multi-Track Audio & Video Studio"
+license = "MIT"
+
+[dependencies]
+wasm-dsp = { path = "wasm-dsp" }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+
+[dependencies.web-sys]
+version = "0.3"
+features = [
+  "AddEventListenerOptions",
+  "AudioBuffer",
+  "AudioBufferSourceNode",
+  "AudioContext",
+  "AudioContextOptions",
+  "AudioContextState",
+  "AudioDestinationNode",
+  "AudioNode",
+  "AudioNodeOptions",
+  "AudioParam",
+  "AudioScheduledSourceNode",
+  "AudioWorklet",
+  "AudioWorkletNode",
+  "AudioWorkletNodeOptions",
+  "BaseAudioContext",
+  "Blob",
+  "BlobEvent",
+  "BlobPropertyBag",
+  "CanvasRenderingContext2d",
+  "ChannelCountMode",
+  "ChannelInterpretation",
+  "CssStyleDeclaration",
+  "DataTransfer",
+  "Document",
+  "DomRect",
+  "DomTokenList",
+  "DragEvent",
+  "Element",
+  "Event",
+  "EventTarget",
+  "File",
+  "FileList",
+  "GainNode",
+  "HtmlAnchorElement",
+  "HtmlButtonElement",
+  "HtmlCanvasElement",
+  "HtmlDivElement",
+  "HtmlElement",
+  "HtmlHeadingElement",
+  "HtmlInputElement",
+  "HtmlMediaElement",
+  "HtmlOptionElement",
+  "HtmlParagraphElement",
+  "HtmlSelectElement",
+  "HtmlSpanElement",
+  "HtmlVideoElement",
+  "ImageData",
+  "KeyboardEvent",
+  "MediaDeviceInfo",
+  "MediaDeviceKind",
+  "MediaDevices",
+  "MediaRecorder",
+  "MediaRecorderOptions",
+  "MediaStream",
+  "MediaStreamAudioDestinationNode",
+  "MediaStreamAudioSourceNode",
+  "MediaStreamConstraints",
+  "MediaStreamTrack",
+  "MessageEvent",
+  "MessagePort",
+  "MouseEvent",
+  "Navigator",
+  "Node",
+  "Performance",
+  "PointerEvent",
+  "RecordingState",
+  "UiEvent",
+  "Url",
+  "WheelEvent",
+  "Window",
+  "Worklet",
+  "console",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
