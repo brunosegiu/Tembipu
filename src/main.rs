@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use wasm_bindgen::closure::Closure;
-use wasm_bindgen::JsCast;
-use wasm_bindgen_futures::spawn_local;
+use wasm_bindgen::{JsCast, JsValue};
+use wasm_bindgen_futures::{spawn_local, JsFuture};
 use web_sys::{
     Document, DragEvent, Event, HtmlButtonElement, HtmlCanvasElement, HtmlDivElement, HtmlElement,
     HtmlInputElement, HtmlOptionElement, HtmlSelectElement, HtmlSpanElement, HtmlVideoElement,
@@ -48,6 +48,7 @@ struct DomRefs {
     file_import_input: HtmlInputElement,
     btn_export_wav: HtmlButtonElement,
     btn_export_video: HtmlButtonElement,
+    btn_install_app: HtmlButtonElement,
 
     select_audio_input: HtmlSelectElement,
     btn_refresh_devices: HtmlButtonElement,
@@ -107,6 +108,7 @@ impl DomRefs {
             file_import_input: el(doc, "file-import-input"),
             btn_export_wav: el(doc, "btn-export-wav"),
             btn_export_video: el(doc, "btn-export-video"),
+            btn_install_app: el(doc, "btn-install-app"),
 
             select_audio_input: el(doc, "select-audio-input"),
             btn_refresh_devices: el(doc, "btn-refresh-devices"),
@@ -934,6 +936,87 @@ fn sync_camera_take_playback(st: &StudioState, video_el: &HtmlVideoElement, play
     }
 }
 
+fn sync_online_status(win: &Window, dom: &DomRefs) {
+    let online = win.navigator().on_line();
+    dom.status_pill
+        .set_text_content(Some(if online { "Ready" } else { "Offline · Ready" }));
+    let _ = dom
+        .status_pill
+        .class_list()
+        .toggle_with_force("is-offline", !online);
+}
+
+fn setup_pwa(win: &Window, dom: &Rc<DomRefs>) {
+    // 1. Register Service Worker for offline execution
+    if let Ok(sw) = js_sys::Reflect::get(&win.navigator(), &"serviceWorker".into()) {
+        if !sw.is_undefined() && !sw.is_null() {
+            let sw_container = win.navigator().service_worker();
+            let reg_promise = sw_container.register("./sw.js");
+            spawn_local(async move {
+                let _ = JsFuture::from(reg_promise).await;
+            });
+        }
+    }
+
+    // 2. Sync online/offline indicator
+    sync_online_status(win, dom);
+    for ev_name in ["online", "offline"] {
+        let win_c = win.clone();
+        let dom_c = Rc::clone(dom);
+        let cb = Closure::<dyn FnMut(Event)>::new(move |_| {
+            sync_online_status(&win_c, &dom_c);
+        });
+        let _ = win.add_event_listener_with_callback(ev_name, cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    // 3. Handle ChromeOS / Chromium install prompt
+    let deferred_prompt: Rc<RefCell<Option<JsValue>>> = Rc::new(RefCell::new(None));
+    {
+        let deferred_c = Rc::clone(&deferred_prompt);
+        let dom_c = Rc::clone(dom);
+        let cb = Closure::<dyn FnMut(Event)>::new(move |e: Event| {
+            e.prevent_default();
+            *deferred_c.borrow_mut() = Some(e.into());
+            dom_c.btn_install_app.set_hidden(false);
+        });
+        let _ = win.add_event_listener_with_callback("beforeinstallprompt", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    {
+        let deferred_c = Rc::clone(&deferred_prompt);
+        let dom_c = Rc::clone(dom);
+        let cb = Closure::<dyn FnMut(Event)>::new(move |_| {
+            let maybe_ev = deferred_c.borrow_mut().take();
+            dom_c.btn_install_app.set_hidden(true);
+            if let Some(ev) = maybe_ev {
+                if let Ok(prompt_fn) = js_sys::Reflect::get(&ev, &"prompt".into()) {
+                    if let Ok(func) = prompt_fn.dyn_into::<js_sys::Function>() {
+                        let _ = func.call0(&ev);
+                    }
+                }
+            }
+        });
+        let _ = dom
+            .btn_install_app
+            .add_event_listener_with_callback("click", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+
+    {
+        let deferred_c = Rc::clone(&deferred_prompt);
+        let dom_c = Rc::clone(dom);
+        let cb = Closure::<dyn FnMut(Event)>::new(move |_| {
+            *deferred_c.borrow_mut() = None;
+            dom_c.btn_install_app.set_hidden(true);
+            show_toast("Tembipu installed — ready for offline use.", false);
+        });
+        let _ = win.add_event_listener_with_callback("appinstalled", cb.as_ref().unchecked_ref());
+        cb.forget();
+    }
+}
+
 fn main() {
     let win = web_sys::window().expect("Browser window required");
     let doc = win.document().expect("DOM document required");
@@ -944,8 +1027,7 @@ fn main() {
     let row_views: Rc<RefCell<HashMap<u32, TrackRowView>>> = Rc::new(RefCell::new(HashMap::new()));
 
     wire_events(&win, &doc, &state, &dom);
-
-    dom.status_pill.set_text_content(Some("Ready"));
+    setup_pwa(&win, &dom);
 
     // Enumerate initial media devices
     {

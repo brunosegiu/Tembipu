@@ -510,6 +510,12 @@ body {
   border: 1px solid rgba(144, 202, 249, 0.3);
 }
 
+.status-pill.is-offline {
+  background: rgba(255, 167, 38, 0.16);
+  color: var(--warning-main);
+  border-color: rgba(255, 167, 38, 0.4);
+}
+
 /* Main Workspace */
 .workspace {
   flex: 1;
